@@ -8,5 +8,5 @@
   "latent_dim": 100,
   "seed": 0,
   "device": "mps",
-  "train_seconds": 61
+  "train_seconds": 57
 }

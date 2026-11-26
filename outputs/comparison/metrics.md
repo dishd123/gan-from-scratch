@@ -6,4 +6,4 @@
 | Pairs closer than the closest real pair | 0 | 0 | - |
 | Rarest digit (count of 1,000) | 5 (73) | 2 (61) | 0 (86) |
 | Commonest digit (count of 1,000) | 3 (151) | 6 (127) | 1 (124) |
-| Training time (seconds) | 61 | 651 | - |
+| Training time (seconds) | 57 | 652 | - |
