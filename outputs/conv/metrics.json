@@ -1,0 +1,37 @@
+{
+  "generated": {
+    "digit_counts": [
+      99,
+      120,
+      61,
+      122,
+      113,
+      77,
+      127,
+      94,
+      83,
+      104
+    ],
+    "mean_confidence": 0.905,
+    "classifier_score": 7.7,
+    "mean_nearest_neighbour_distance": 11.83,
+    "pairs_closer_than_closest_real_pair": 0
+  },
+  "real": {
+    "digit_counts": [
+      86,
+      124,
+      114,
+      105,
+      111,
+      87,
+      90,
+      100,
+      89,
+      94
+    ],
+    "mean_confidence": 0.983,
+    "classifier_score": 9.43,
+    "mean_nearest_neighbour_distance": 10.9
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "model": "conv",
+  "out": "outputs/conv",
+  "epochs": 20,
+  "lr": 0.0002,
+  "beta1": 0.5,
+  "batch_size": 128,
+  "latent_dim": 100,
+  "seed": 0,
+  "device": "mps",
+  "train_seconds": 651
+}
