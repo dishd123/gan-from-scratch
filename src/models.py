@@ -22,9 +22,29 @@ class Generator(nn.Module):
         return self.net(z).view(-1, 1, 28, 28)  # (N, 784) -> (N, 1, 28, 28)
 
 
+class Discriminator(nn.Module):
+    """Fully connected discriminator: images (N, 1, 28, 28) -> probability (N, 1) that each is real."""
+
+    def __init__(self, in_features=IMG_PIXELS):  # the conditional GAN passes 784 + 10
+        super().__init__()
+        self.net = nn.Sequential(
+            nn.Linear(in_features, 512), nn.LeakyReLU(0.2),
+            nn.Linear(512, 256), nn.LeakyReLU(0.2),
+            nn.Linear(256, 1), nn.Sigmoid(),  # probability that the input is real
+        )
+
+    def forward(self, image):
+        return self.net(image.flatten(1))  # (N, 1, 28, 28) -> (N, 784)
+
+
+MODELS = {"mlp": (Generator, Discriminator)}  # names for train.py --model
+
 if __name__ == "__main__":  # check: python src/models.py
-    G = Generator()
-    images = G(torch.randn(16, LATENT_DIM))
-    n_params = sum(p.numel() for p in G.parameters())
-    print("generator: noise (16, 100) ->", tuple(images.shape), f"{n_params:,} parameters")
-    print("pixel range", round(images.min().item(), 2), "to", round(images.max().item(), 2))
+    z = torch.randn(16, LATENT_DIM)
+    for name, (G_class, D_class) in MODELS.items():
+        G, D = G_class(), D_class()
+        images = G(z)
+        print(f"{name}: G {tuple(z.shape)} -> {tuple(images.shape)}, D -> {tuple(D(images).shape)}")
+        g_params = sum(p.numel() for p in G.parameters())
+        d_params = sum(p.numel() for p in D.parameters())
+        print(f"{name}: G {g_params:,} parameters, D {d_params:,}")
