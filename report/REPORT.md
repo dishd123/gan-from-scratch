@@ -1,8 +1,11 @@
 # Generative Adversarial Networks on MNIST
 
-Disha Deshmukh. CS667 Machine Learning, Fall 2026. 2026-11-26.
+Disha Deshmukh. CS667 Machine Learning, Fall 2026.
 
-The code is in the submitted zip and in the private GitHub repo `dishd123/gan-from-scratch`. `bash run_all.sh` rebuilds every result in this report.
+
+The code is in the submitted zip and in the GitHub repository `https://github.com/dishd123/gan-from-scratch`. 
+
+`bash run_all.sh` run the code end-to-end and rebuilds every result in this report.https://github.com/dishd123/gan-from-scratch
 
 ## 1. Introduction to GANs
 
@@ -31,19 +34,19 @@ Step 2 does the assignment's steps 1 and 3 as one D update on the sum of the rea
 
 Table 2. Hyperparameters.
 
-| Setting | Value | Reason |
+| Setting | Value | Reason / source |
 | --- | --- | --- |
-| Learning rate, both networks | 0.0002 | Suggested value, for the Adam optimizer (Kingma and Ba, 2015); DCGAN found 0.001 too high |
-| Adam beta1 | 0.5 | Suggested value; DCGAN found the default 0.9 made training oscillate |
-| Batch size | 128 | Suggested value; 469 updates per epoch |
-| Epochs | 20 | Suggested value; most of the 64 samples were readable digits by epoch [fill in: the first such epoch], and 20 epochs took [fill in: train_seconds from outputs/baseline/config.json] seconds |
-| Latent size | 100 | Suggested value |
-| Loss | Binary cross-entropy | As specified |
+| Learning rate, both networks | 0.0002 | Provided value; not tuned here. DCGAN used this Adam learning rate and found 0.001 too high |
+| Adam beta1 | 0.5 | Provided value; not tuned here. DCGAN reported that the default 0.9 made training oscillate |
+| Batch size | 128 | Provided value; gives 469 updates per epoch |
+| Epochs | 20 | Suggested run length; most of the 64 samples were readable digits by epoch 5, and training took 57 seconds |
+| Latent size | 100 | Provided value; not tuned here |
+| Loss | Binary cross-entropy | Specified by the assignment |
 | Random seed | 0 | Fixes the starting weights, the noise and the batch order |
 
-I kept every suggested value. The learning rate, beta1, batch size and latent size are the values DCGAN used (Radford et al., 2016), and with them the losses in section 4 [fill in: stayed near the balance values / moved away from them]. Keeping them also makes the experiment in section 7 a clean comparison with the recommended design.
+I did not tune the given settings. The learning rate, beta1, batch size and latent size match those used in DCGAN (Radford et al., 2016); I kept them the same for the convolutional run so the comparison would not also change the training settings.
 
-Reproducibility. Seed 0 fixes training and the classifier of section 6, seed 1 the 1,000 evaluation images, and seed 7 the ten images of section 10. I deleted every output and reran `bash run_all.sh`: [fill in: every image and number came back identical, and only the recorded training times changed / list what changed].
+Reproducibility. Seed 0 fixes training and the classifier of section 6, seed 1 the 1,000 evaluation images, and seed 7 the ten images of section 10. I removed the generated outputs and ran `bash run_all.sh` again. The images and evaluation numbers matched; only the recorded training times changed.
 
 ## 4. Loss curves
 
@@ -51,7 +54,7 @@ Reproducibility. Seed 0 fixes training and the classifier of section 6, seed 1 t
 
 Figure 1. Baseline training curves. Left: the loss of each batch (faint) and of each epoch (dots). The dotted lines are the balance values, 1.386 for D and 0.693 for G. Right: D's mean output on real images, D(x), and on generated images, D(G(z)).
 
-[fill in, 4 to 6 sentences, from Figure 1. Answer in order. (1) What happened in the first epochs? (2) Where did the epoch means settle, against the dotted balance lines? (3) Did either loss run away? (4) How wide are the batch-to-batch swings? (5) Did D(x) and D(G(z)) stay near 0.5? (6) Do the curves indicate stable training? (7) In one sentence, why does the loss alone not show image quality? Point to Figure 2.]
+The batch losses jump around most in the first few epochs, especially the generator's, but neither epoch mean runs away. The discriminator mean settles around 1.2–1.3, a little below the 1.386 balance line, while the generator mean falls to about 0.87, above the 0.693 line. Individual generator batches range from roughly 0.2 to 2.9 early on; discriminator batches are mostly around 0.8–1.7. D(x) declines from about 0.62 to 0.54, while D(G(z)) moves around 0.42–0.49 and ends near 0.47. Both outputs stay near 0.5, although D still scores real images somewhat higher. The losses look reasonably stable, but they do not tell the whole story: Figure 2 shows how readable the generated digits are.
 
 ## 5. Generated-image results
 
@@ -63,24 +66,24 @@ Figure 2. The same 64 noise vectors after epochs 1, 5, 10, 15 and 20.
 
 Figure 3. 64 images generated from new noise after the last epoch.
 
-[fill in, 4 to 6 sentences. Answer in order. (1) Figure 2: how do the samples change from epoch 1 to 20? (2) Figure 3: how many of the 64 can you read as a digit? (3) Which digits are generated best and worst? Figure A1 in the appendix shows them by digit. (4) Are some digits missing or repeated? (5) Which artifacts remain, such as stray white specks, broken strokes or blobs?]
+In Figure 2, the epoch 1 samples are mostly noise; recognizable digits start to appear by epoch 5 and become clearer in the later snapshots. In Figure 3, about 50 of the 64 images are easy to read as digits. The 1s and 7s are among the clearest, while 6s and 8s are less consistent in shape. All ten digits appear, and some are repeated. Strokes can still be fuzzy or broken, with stray white specks and merged, blob-like loops.
 
 ## 6. Training stability and diversity
 
-Stability. [fill in, 2 sentences: restate section 4's verdict on stability, then say whether the Figure 2 samples improved at every saved epoch or got worse at one.]
+Stability. The losses stay bounded, so training looks reasonably stable, even though the epoch means do not reach the balance values. The samples in Figure 2 get more legible across the five snapshots (epochs 1, 5, 10, 15 and 20).
 
-To label generated images, I trained a small convolutional classifier on real MNIST. It has two 3 x 3 convolution layers with 32 and 64 filters, each followed by max pooling, and two Linear layers; it trained for 3 epochs with Adam at learning rate 0.001. It is [fill in: test accuracy printed by src/classifier.py]% accurate on the 10,000 test images. I compared 1,000 generated images with the first 1,000 MNIST test images.
+To label generated images, I trained a small convolutional classifier on real MNIST. It has two 3 x 3 convolution layers with 32 and 64 filters, each followed by max pooling, and two Linear layers; it trained for 3 epochs with Adam at learning rate 0.001. It is 98.8% accurate on the 10,000 test images. I compared 1,000 generated images with the first 1,000 MNIST test images.
 
 Table 3. Quality and diversity of the baseline, from outputs/baseline/metrics.json.
 
 | Number | Generated | Real MNIST |
 | --- | --- | --- |
-| Classifier score (1 to 10) | [fill in] | [fill in] |
-| Mean classifier confidence | [fill in] | [fill in] |
-| Mean nearest-neighbour distance | [fill in] | [fill in] |
-| Pairs closer than the closest real pair | [fill in] | - |
-| Rarest digit (count of 1,000) | [fill in: digit (count)] | [fill in] |
-| Commonest digit (count of 1,000) | [fill in: digit (count)] | [fill in] |
+| Classifier score (1 to 10) | 7.4 | 9.43 |
+| Mean classifier confidence | 0.899 | 0.983 |
+| Mean nearest-neighbour distance | 10.15 | 10.9 |
+| Pairs closer than the closest real pair | 0 | - |
+| Rarest digit (count of 1,000) | 5 (count=73) | 5 (count=87) |
+| Commonest digit (count of 1,000) | 3 (count=151) | 1 (count=124) |
 
 <img src="../outputs/baseline/class_distribution.png" width="50%">
 
@@ -88,11 +91,11 @@ Figure 4. Digit mix of the 1,000 generated and the 1,000 real images. An even mi
 
 The classifier score is the Inception Score (Salimans et al., 2016), computed with my classifier in place of the Inception network. It is the exponential of the mean Kullback-Leibler (KL) divergence between each image's predicted digit probabilities and the digit mix of the whole set. It runs from 1 to 10. It is high only when the classifier is sure of each image's digit and all ten digits are equally common. The nearest-neighbour distance is the mean pixel distance from each image to the most similar other image in its set. MNIST is not evenly mixed: 11.2% of its training images are 1s and 9.0% are 5s, so a digit's expected count in 1,000 images runs from 90 to 112. By chance alone, one of the ten counts lands 19 or more from its expected value in about one run in three, and 27 or more in fewer than one run in twenty.
 
-[fill in, 5 to 7 sentences. Answer in order. (1) Class distribution: are all ten digits present? For the most over- and under-represented digits, give the generated and real counts side by side (Figure 4) and compare each with its expected count; a gap of 27 or more is beyond chance. (2) Visual similarity: how do the generated rows of Figure A1 compare with the real rows, and what do the gaps in confidence and classifier score say? (3) Repeated patterns: how does the nearest-neighbour distance compare with the real set, what is the near-copy count, and what does Figure A2 show, including any stray speck in the same place in different images? (4) Does the model show mode collapse?]
+All ten digits appear, but the mix is uneven. The most common are 3s (151 generated, 105 real, against roughly 100 expected), about 51 above expectation and beyond the 27-count marker; the rarest are 5s (73 generated, 87 real, against about 90 expected), 17 below expectation and within that marker. In Figure A1, the generated digits are mostly recognizable but rougher and more speckled than the real examples; their lower confidence (0.899 versus 0.983) and classifier score (7.4 versus 9.43) reflect that difference. The generated images have a slightly smaller mean nearest-neighbour distance than the real set (10.15 versus 10.9), but none of their pairs is closer than the closest real pair. Figure A2 shows that the closest generated pairs are all 1s, with very similar strokes; one pair also has a stray speck in the same place. I do not see full mode collapse: all ten classes appear and there are no near-copies by this measure, although the uneven counts and similar-looking 1s show that variety is not perfect.
 
 ## 7. Additional experiment: convolutional layers
 
-Change. I replaced the fully connected layers of both networks with DCGAN-style convolutional layers (Radford et al., 2016). G maps the noise through a Linear layer to 256 feature maps of 7 x 7. Two transposed convolutions with stride 2 grow them to 14 x 14 and then 28 x 28. A 3 x 3 convolution with Tanh then gives the image. G has 1,948,545 parameters, against 1,489,936 in the baseline G. D's two convolutions with stride 2 and LeakyReLU shrink the image from 28 x 28 to 14 x 14 to 7 x 7. A Linear layer and a Sigmoid follow; D has 138,561 parameters. As in the baseline, only G uses BatchNorm. DCGAN also uses it in D. I left it out, so that D differs from the baseline D only in its layers and their starting weights. Both networks use DCGAN's weight initialization, a normal distribution with standard deviation 0.02. Every setting in Table 2 stayed the same.
+Change: I replaced the fully connected layers of both networks with DCGAN-style convolutional layers (Radford et al., 2016). G maps the noise through a Linear layer to 256 feature maps of 7 x 7. Two transposed convolutions with stride 2 grow them to 14 x 14 and then 28 x 28. A 3 x 3 convolution with Tanh then gives the image. G has 1,948,545 parameters, against 1,489,936 in the baseline G. D's two convolutions with stride 2 and LeakyReLU shrink the image from 28 x 28 to 14 x 14 to 7 x 7. A Linear layer and a Sigmoid follow; D has 138,561 parameters. As in the baseline, only G uses BatchNorm. DCGAN also uses it in D. I left it out, so that D differs from the baseline D only in its layers and their starting weights. Both networks use DCGAN's weight initialization, a normal distribution with standard deviation 0.02. Every setting in Table 2 stayed the same.
 
 Reason. A fully connected layer treats the pixels as an unordered list, so it has to learn each stroke at each position separately. A convolution reuses one small filter at every position and always sees neighbouring pixels together, which suits the local strokes of a digit. I expected cleaner strokes and fewer stray specks.
 
@@ -100,20 +103,29 @@ Comparison. Table 4 compares the two runs, with the real images as the reference
 
 Table 4. Baseline against the convolutional GAN, from outputs/comparison/metrics.md.
 
-[fill in: paste the whole table from outputs/comparison/metrics.md here]
+| Metric | baseline | conv | real MNIST |
+|---|---|---|---|
+| Classifier score (1 to 10) | 7.4 | 7.7 | 9.43 |
+| Mean classifier confidence | 0.899 | 0.905 | 0.983 |
+| Mean nearest-neighbour distance | 10.15 | 11.83 | 10.9 |
+| Pairs closer than the closest real pair | 0 | 0 | - |
+| Rarest digit (count of 1,000) | 5 (73) | 2 (61) | 0 (86) |
+| Commonest digit (count of 1,000) | 3 (151) | 6 (127) | 1 (124) |
+| Training time (seconds) | 57 | 652 | - |
+
 
 <img src="../outputs/comparison/samples.png" width="55%">
 
 Figure 5. Last-epoch samples from the same fixed noise: baseline (left) and convolutional (right).
 
-[fill in, 4 to 6 sentences. Answer in order. (1) Figure 5 and outputs/conv/by_digit.png: how do strokes, specks and shapes differ? (2) Table 4: how do the classifier score, confidence and digit counts differ? (3) Figure A3 in the appendix: how do the two runs' losses differ? (4) What does it cost? Give the two training times from Table 4.]
+Figure 5 shows the same noise side by side, and the per-digit grids (Figures A1 and A5) show the difference across classes: the convolutional samples have cleaner, more connected strokes and fewer background specks, though some shapes are still distorted. Its classifier score rises from 7.4 to 7.7 and confidence from 0.899 to 0.905. The rarest and commonest convolutional counts are 61 twos and 127 sixes, compared with 73 fives and 151 threes for the baseline. In Figure A3, the convolutional losses stay nearly flat (D around 1.34–1.37 and G around 0.70–0.77), while the baseline D loss rises and G loss falls over training. The convolutional run took 652 seconds, compared with 57 seconds for the baseline.
 
-Conclusion. [fill in, 2 to 3 sentences: did the change do what you expected, and by how much? Say which result you credit to the convolutions, noting that the layers and the initialization changed together (section 8). Is the gain worth the extra training time?]
+Conclusion. The convolutional samples have the cleaner strokes and fewer specks I expected, and the classifier score and confidence improved slightly (7.4 to 7.7 and 0.899 to 0.905). I cannot say how much of that gain came from convolution itself, since the layers and initialization changed together. For these modest gains, I do not think the extra time—from 57 to 652 seconds—is worthwhile.
 
 ## 8. Limitations and possible improvements
 
 - Each design was trained once, with one seed. By chance alone, one of the ten digit counts moves 19 or more from its expected value in about one run in three. The classifier score also changes between seeds, so a small difference between the two runs may not repeat. Training 3 to 5 seeds and reporting the spread would settle it.
-- Every quality and diversity number depends on my classifier. It is [fill in: the test accuracy from section 6]% accurate on real test digits. It must also put every image, even a malformed one, into one of the ten classes.
+- Every quality and diversity number depends on my classifier. It is 98.8% accurate on real test digits. It must also put every image, even a malformed one, into one of the ten classes.
 - Pixel distance catches near-copies, but it treats a shift of one pixel as a large change. It therefore misses two images of the same style drawn a little apart.
 - I did not compute the standard GAN metric, the Fréchet Inception Distance (Heusel et al., 2017), which compares feature statistics from a large pretrained network.
 - The experiment changed the layers and their initialization together, so it measures the DCGAN-style design as a whole, not convolution alone.
@@ -121,7 +133,7 @@ Conclusion. [fill in, 2 to 3 sentences: did the change do what you expected, and
 
 ## 9. Conclusion
 
-[fill in, 3 to 4 sentences: what was built; the headline quality and diversity result, with its numbers; the experiment's result, with its numbers; the main lesson about reading GAN losses.]
+I built a fully connected MNIST GAN, compared it with a DCGAN-style version, and added a conditional GAN that draws a requested digit. The baseline's classifier score was 7.4 and its mean confidence was 0.899, compared with 9.43 and 0.983 for real images. All ten digits appeared, and no generated pair was closer than the closest real pair, though the class counts were uneven. The convolutional run raised the score to 7.7 and confidence to 0.905, but took 652 seconds instead of 57. The loss curves were useful for following training, but they did not show whether the digits looked right or whether there was enough variety. I had to check the generated images and the classifier results for that.
 
 ## 10. Bonus: conditional GAN
 
@@ -131,7 +143,7 @@ The conditional GAN (Mirza and Osindero, 2014) gives both networks the digit lab
 
 Figure 6. Ten images generated with the label 7, each from new noise.
 
-[fill in, 2 to 3 sentences, from outputs/cgan/metrics.json. Answer in order. (1) What share of the 1,000 requested digits does the classifier read as the requested digit? (2) Which digits have the lowest and highest share? Each share comes from 100 images, so it moves by about 6 points by chance. (3) In Figure 6, what count of the ten images read as a 7 (ten_7s_read_as), and how do they vary in slant, thickness and style?]
+The classifier reads 95.5% of the 1,000 requested digits as the requested digit; digits 8 and 9 have the lowest share (89%), while 0, 1, 6 and 7 tie for the highest (100%). In Figure 6, 9 of the 10 images are read as 7s; they vary in slant, stroke thickness and overall style, though most have a clear angled top stroke.
 
 ## Appendix: supporting tables and images
 
@@ -165,6 +177,10 @@ Figure A3. Mean loss per epoch for the baseline and the convolutional GAN.
 <img src="../outputs/cgan/samples/epoch_20.png" width="45%">
 
 Figure A4. The conditional GAN after 20 epochs: row k holds ten images generated with the label k.
+
+<img src="../outputs/conv/by_digit.png" width="85%">
+
+Figure A5. Convolutional GAN samples (left) and real MNIST images (right), grouped by the digit the classifier reads, with the count out of 1,000.
 
 ## References
 

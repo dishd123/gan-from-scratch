@@ -51,7 +51,7 @@ report/     the report, REPORT.md and REPORT.pdf
 run_all.sh  rebuilds outputs/ from scratch
 ```
 
-The report is `report/REPORT.pdf`. The headline numbers are in `outputs/comparison/metrics.md` and `outputs/cgan/metrics.json`.
+Read the [report in Markdown](report/REPORT.md) or open the [PDF version](report/REPORT.pdf). The headline numbers are in `outputs/comparison/metrics.md` and `outputs/cgan/metrics.json`.
 
 ## Sources
 
